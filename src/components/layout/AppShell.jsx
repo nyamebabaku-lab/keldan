@@ -1,3 +1,4 @@
+import { AppLockSwitch } from '../AppLock';
 import { useMemo, useState, useEffect } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, LogOut, Menu, MoreHorizontal, Moon, Search, Sun, X, Sparkles, ChevronRight, Building2, User, Receipt } from 'lucide-react';
@@ -6,7 +7,7 @@ import { useMe } from '../../lib/session';
 import { navFor } from '../../lib/nav';
 import { cx, Avatar, Modal } from '../ui';
 import { CompanyLogo } from './Logo';
-import { LIVE } from '../../config';
+import { LIVE, APP_NAME } from '../../config';
 import { fmtDateTime, money } from '../../lib/format';
 
 function SideNav({ nav, onNavigate, styleKind }) {
@@ -253,6 +254,7 @@ export default function AppShell({ children }) {
               ))}
               <button type="button" onClick={logout} className="flex flex-col items-center gap-2 rounded-2xl bg-red-50 p-3 text-xs font-semibold text-red-600 dark:bg-red-500/10"><LogOut className="h-5 w-5" />Sign out</button>
             </div>
+            <div className="mt-3 px-1"><AppLockSwitch user={user} appName={APP_NAME} /></div>
           </div>
         </div>
       )}

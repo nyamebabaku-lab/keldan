@@ -47,7 +47,7 @@ export async function load() {
     L({ syncing: true });
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { useStore.setState({ ...emptyState(), session: null }); L({ phase: 'signedOut', profile: null }); return; }
+      if (!session) { useStore.setState({ ...emptyState(), session: null }); L({ phase: 'signedOut', profile: null, loadFailed: false }); return; }
       const uidNow = session.user.id;
       const prof = (await must(supabase.from('profiles').select('*').eq('user_id', uidNow)))[0];
       if (!prof) {
@@ -78,7 +78,7 @@ export async function load() {
       subscribe(prof);
     } catch (e) {
       toast.error('Could not load your data', friendly(e));
-      if (useLive.getState().phase === 'loading') L({ phase: 'signedOut' });
+      if (useLive.getState().phase === 'loading') L({ phase: 'signedOut', loadFailed: true }); // still signed in: the fingerprint lock must not treat the next load as a new sign-in
     } finally {
       L({ syncing: false });
     }
@@ -110,7 +110,7 @@ export function startLive() {
   installActions();
   loadBrand();
   supabase.auth.onAuthStateChange((event) => {
-    if (event === 'SIGNED_OUT') { if (channel) { supabase.removeChannel(channel); channel = null; } useStore.setState({ ...emptyState(), session: null }); L({ phase: 'signedOut', profile: null }); }
+    if (event === 'SIGNED_OUT') { if (channel) { supabase.removeChannel(channel); channel = null; } useStore.setState({ ...emptyState(), session: null }); L({ phase: 'signedOut', profile: null, loadFailed: false }); }
     if (event === 'SIGNED_IN' && !holding) load();
   });
   load();

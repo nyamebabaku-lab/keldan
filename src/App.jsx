@@ -1,3 +1,4 @@
+import { AppLock } from './components/AppLock';
 import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Loader2, ShieldAlert } from 'lucide-react';
@@ -7,7 +8,7 @@ import { applyTheme, DEFAULT_THEME } from './lib/theme';
 import { Toaster, Button } from './components/ui';
 import AppShell from './components/layout/AppShell';
 import Landing from './modules/public/Landing';
-import { LIVE, APP_ROLE, appForRole } from './config';
+import { LIVE, APP_NAME, APP_ROLE, appForRole } from './config';
 import { AppStart, WrongApp } from './modules/public/AppGate';
 import { useLive, startLive } from './data/live';
 import { FinishSetup } from './modules/public/LiveAuth';
@@ -90,6 +91,8 @@ function RoleRoutes({ role }) {
 export default function App() {
   const { user, owner } = useMe();
   const phase = useLive((s) => s.phase);
+  const loadFailed = useLive((s) => s.loadFailed);
+  const logout = useStore((s) => s.logout);
   const runBilling = useStore((s) => s.runBilling);
   const brand = useLive((s) => s.brand);
   const theme = user && owner ? owner.theme : brand?.theme || DEFAULT_THEME;
@@ -112,7 +115,9 @@ export default function App() {
     );
   return (
     <>
-      {body}
+      <AppLock user={user || (LIVE && (phase === 'loading' || loadFailed) ? undefined : null)} appName={APP_NAME} color="#0f172a" secret="password" onSignOut={logout}>
+        {body}
+      </AppLock>
       <Toaster />
     </>
   );
